@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pure Nature – Organic Living</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+
+    <!-- Remix Icon via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+    <!-- Custom Tailwind config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sage: '#6B7C5B',
+                        cream: '#F5F3F0',
+                        gold: '#D4A843',
+                    },
+                    fontFamily: {
+                        playfair: ['"Playfair Display"', 'serif'],
+                        inter: ['"Inter"', 'sans-serif'],
+                        pacifico: ['"Pacifico"', 'cursive'],
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        /* Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F3F0;
+            color: #1e1e1e;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-pacifico {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Scroll-triggered fade-in */
+        .fade-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .fade-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Card lift & image zoom */
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.04);
+        }
+        .product-img {
+            transition: transform 0.4s ease;
+        }
+
+        /* Category card hover */
+        .category-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .category-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Button pulse */
+        .pulse-wa {
+            animation: pulse-wa 2.2s ease-in-out infinite;
+        }
+        @keyframes pulse-wa {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        /* Nav link underline */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #6B7C5B;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Modal backdrop */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Filter button active */
+        .filter-btn.active {
+            background: #6B7C5B;
+            color: #fff;
+            border-color: #6B7C5B;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F3F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6B7C5B;
+            border-radius: 999px;
+        }
+
+        /* Quantity selector */
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 1px solid #ddd;
+            background: #fff;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .qty-btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* responsive tweaks */
+        @media (max-width: 640px) {
+            .hero-title {
+                font-size: 2.4rem !important;
+            }
+            .hero-sub {
+                font-size: 1rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== NAVIGATION (Sticky) ========== -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 bg-cream/95 backdrop-blur-sm shadow-sm border-b border-sage/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-20">
+            <!-- Logo -->
+            <div class="flex-shrink-0">
+                <img src="logo.png" alt="Pure Nature Logo" class="h-10 md:h-12 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+                <span class="font-pacifico text-sage text-xl hidden" style="display:none;">Pure Nature</span>
+            </div>
+
+            <!-- Nav Links (desktop) -->
+            <div class="hidden md:flex items-center space-x-6 lg:space-x-8">
+                <a href="#home" class="nav-link text-gray-700 font-medium text-sm lg:text-base transition">Home</a>
+                <a href="#about" class="nav-link text-gray-700 font-medium text-sm lg:text-base transition">About</a>
+                <a href="#products" class="nav-link text-gray-700 font-medium text-sm lg:text-base transition">Products</a>
+                <a href="#contact" class="nav-link text-gray-700 font-medium text-sm lg:text-base transition">Contact</a>
+            </div>
+
+            <!-- Right: WhatsApp Button -->
+            <div class="flex items-center">
+                <a href="https://wa.me/923001234567" target="_blank" class="flex items-center gap-2 bg-sage text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#5a6a4c] transition shadow-md pulse-wa">
+                    <i class="ri-whatsapp-fill text-lg"></i>
+                    <span class="hidden sm:inline">WhatsApp</span>
+                </a>
+            </div>
+
+            <!-- Mobile menu toggle (simple) -->
+            <div class="md:hidden ml-3">
+                <button id="mobileMenuBtn" class="text-gray-700 text-2xl">
+                    <i class="ri-menu-line"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile menu dropdown -->
+        <div id="mobileMenu" class="hidden md:hidden bg-cream px-4 py-4 border-t border-sage/10 space-y-3">
+            <a href="#home" class="block text-gray-700 font-medium">Home</a>
+            <a href="#about" class="block text-gray-700 font-medium">About</a>
+            <a href="#products" class="block text-gray-700 font-medium">Products</a>
+            <a href="#contact" class="block text-gray-700 font-medium">Contact</a>
+        </div>
+    </nav>
+
+    <!-- ========== HERO SECTION ========== -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center bg-gray-200 overflow-hidden">
+        <!-- Background -->
+        <div class="absolute inset-0">
+            <img src="hero.jpg" alt="Hero Background" class="w-full h-full object-cover" onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg, #6B7C5B 0%, #8a9c7a 100%)'" />
+            <div class="absolute inset-0 bg-black/40"></div>
+        </div>
+
+        <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center text-white">
+            <h1 class="font-playfair text-5xl sm:text-6xl md:text-7xl font-bold leading-tight">
+                Pure Nature
+                <span class="block text-gold font-pacifico text-4xl sm:text-5xl md:text-6xl mt-2">Organic Living</span>
+            </h1>
+            <p class="mt-4 text-lg sm:text-xl md:text-2xl text-cream/90 max-w-2xl mx-auto font-light">
+                Handcrafted wellness, rooted in nature. Discover our premium organic skincare, herbal oils, natural soaps, foods &amp; teas.
+            </p>
+            <div class="mt-8">
+                <a href="#products" class="inline-block bg-gold text-white font-semibold px-8 py-4 rounded-full text-lg hover:bg-[#c49a3a] transition transform hover:scale-105 shadow-lg">
+                    Shop Organic Products
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ABOUT OUR STORY ========== -->
+    <section id="about" class="py-20 bg-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Left text -->
+                <div class="fade-section">
+                    <h2 class="font-playfair text-3xl md:text-4xl font-bold text-gray-800">Our Story of Natural Wellness</h2>
+                    <p class="mt-4 text-gray-600 leading-relaxed">
+                        Founded with a passion for clean living, Pure Nature brings the healing power of earth's finest ingredients to your daily routine. Every product is handcrafted in small batches using ethically sourced, organic materials — free from synthetic additives and harsh chemicals.
+                    </p>
+                    <p class="mt-3 text-gray-600 leading-relaxed">
+                        From the lush fields of Punjab to the pristine valleys of the north, we work directly with local farmers and artisans to preserve traditional wisdom while embracing modern sustainability. Our promise is simple: what's on the label is exactly what's inside.
+                    </p>
+                    <div class="mt-6 flex items-center gap-4">
+                        <span class="flex items-center gap-2 text-sage font-semibold">
+                            <i class="ri-leaf-fill text-2xl"></i> 100% Natural Promise
+                        </span>
+                        <span class="text-gray-400">|</span>
+                        <span class="flex items-center gap-2 text-sage font-semibold">
+                            <i class="ri-heart-fill text-2xl"></i> Handmade with Love
+                        </span>
+                    </div>
+                </div>
+                <!-- Right image -->
+                <div class="fade-section relative overflow-hidden rounded-2xl shadow-xl">
+                    <img src="Our Story of Natural Wellness.jpg" alt="Our Story of Natural Wellness" class="w-full h-auto object-cover transition transform hover:scale-105 duration-700 rounded-2xl" onerror="this.style.display='none';this.parentElement.style.background='#e8e4dc';this.parentElement.style.height='400px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-2xl>Our Story</span>'" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== WHY CHOOSE PURE NATURE ========== -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center fade-section">
+                <h2 class="font-playfair text-3xl md:text-4xl font-bold text-gray-800">Why Choose Pure Nature</h2>
+                <p class="mt-2 text-gray-500 max-w-2xl mx-auto">Rooted in authenticity, crafted with integrity.</p>
+            </div>
+            <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="category-card bg-cream rounded-2xl p-6 text-center border border-sage/10 fade-section">
+                    <div class="w-16 h-16 bg-sage/10 rounded-full flex items-center justify-center mx-auto">
+                        <i class="ri-leaf-line text-3xl text-sage"></i>
+                    </div>
+                    <h3 class="font-playfair text-lg font-semibold mt-4">100% Organic</h3>
+                    <p class="text-gray-500 text-sm mt-2">Certified organic ingredients, no synthetic pesticides or GMOs.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="category-card bg-cream rounded-2xl p-6 text-center border border-sage/10 fade-section">
+                    <div class="w-16 h-16 bg-sage/10 rounded-full flex items-center justify-center mx-auto">
+                        <i class="ri-heart-line text-3xl text-sage"></i>
+                    </div>
+                    <h3 class="font-playfair text-lg font-semibold mt-4">Handmade with Care</h3>
+                    <p class="text-gray-500 text-sm mt-2">Small-batch production ensuring quality, freshness, and love.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="category-card bg-cream rounded-2xl p-6 text-center border border-sage/10 fade-section">
+                    <div class="w-16 h-16 bg-sage/10 rounded-full flex items-center justify-center mx-auto">
+                        <i class="ri-shield-check-line text-3xl text-sage"></i>
+                    </div>
+                    <h3 class="font-playfair text-lg font-semibold mt-4">Cruelty-Free</h3>
+                    <p class="text-gray-500 text-sm mt-2">Never tested on animals. Purely ethical, always kind.</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="category-card bg-cream rounded-2xl p-6 text-center border border-sage/10 fade-section">
+                    <div class="w-16 h-16 bg-sage/10 rounded-full flex items-center justify-center mx-auto">
+                        <i class="ri-time-line text-3xl text-sage"></i>
+                    </div>
+                    <h3 class="font-playfair text-lg font-semibold mt-4">Fresh &amp; Potent</h3>
+                    <p class="text-gray-500 text-sm mt-2">Made in small batches so you get the freshest, most effective products.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== PRODUCT CATEGORIES ========== -->
+    <section class="py-20 bg-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center fade-section">
+                <h2 class="font-playfair text-3xl md:text-4xl font-bold text-gray-800">Shop by Category</h2>
+                <p class="mt-2 text-gray-500 max-w-2xl mx-auto">Explore our thoughtfully curated collections.</p>
+            </div>
+            <div class="mt-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+                <!-- Category 1 -->
+                <div class="category-card cursor-pointer rounded-2xl overflow-hidden shadow-md bg-white" data-category="skincare" onclick="filterByCategory('skincare')">
+                    <img src="Organic Skincare.jpg" alt="Organic Skincare" class="w-full h-40 object-cover" onerror="this.style.display='none';this.parentElement.style.background='#e8e4dc';this.parentElement.style.height='160px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-sm>Skincare</span>'" />
+                    <div class="p-3 text-center">
+                        <span class="font-playfair font-semibold text-gray-800">Organic Skincare</span>
+                    </div>
+                </div>
+                <!-- Category 2 -->
+                <div class="category-card cursor-pointer rounded-2xl overflow-hidden shadow-md bg-white" data-category="oils" onclick="filterByCategory('oils')">
+                    <img src="Herbal Oils.jpg" alt="Herbal Oils" class="w-full h-40 object-cover" onerror="this.style.display='none';this.parentElement.style.background='#e8e4dc';this.parentElement.style.height='160px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-sm>Herbal Oils</span>'" />
+                    <div class="p-3 text-center">
+                        <span class="font-playfair font-semibold text-gray-800">Herbal Oils</span>
+                    </div>
+                </div>
+                <!-- Category 3 -->
+                <div class="category-card cursor-pointer rounded-2xl overflow-hidden shadow-md bg-white" data-category="soaps" onclick="filterByCategory('soaps')">
+                    <img src="Natural Soaps.jpg" alt="Natural Soaps" class="w-full h-40 object-cover" onerror="this.style.display='none';this.parentElement.style.background='#e8e4dc';this.parentElement.style.height='160px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-sm>Natural Soaps</span>'" />
+                    <div class="p-3 text-center">
+                        <span class="font-playfair font-semibold text-gray-800">Natural Soaps</span>
+                    </div>
+                </div>
+                <!-- Category 4 -->
+                <div class="category-card cursor-pointer rounded-2xl overflow-hidden shadow-md bg-white" data-category="foods" onclick="filterByCategory('foods')">
+                    <img src="Organic Foods.jpg" alt="Organic Foods" class="w-full h-40 object-cover" onerror="this.style.display='none';this.parentElement.style.background='#e8e4dc';this.parentElement.style.height='160px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-sm>Organic Foods</span>'" />
+                    <div class="p-3 text-center">
+                        <span class="font-playfair font-semibold text-gray-800">Organic Foods</span>
+                    </div>
+                </div>
+                <!-- Category 5 -->
+                <div class="category-card cursor-pointer rounded-2xl overflow-hidden shadow-md bg-white" data-category="teas" onclick="filterByCategory('teas')">
+                    <img src="Herbal Teas.jpg" alt="Herbal Teas" class="w-full h-40 object-cover" onerror="this.style.display='none';this.parentElement.style.background='#e8e4dc';this.parentElement.style.height='160px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-sm>Herbal Teas</span>'" />
+                    <div class="p-3 text-center">
+                        <span class="font-playfair font-semibold text-gray-800">Herbal Teas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== PREMIUM COLLECTION (Products Grid) ========== -->
+    <section id="products" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center fade-section">
+                <h2 class="font-playfair text-3xl md:text-4xl font-bold text-gray-800">Premium Collection</h2>
+                <p class="mt-2 text-gray-500 max-w-2xl mx-auto">Handpicked for purity, potency, and performance.</p>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="mt-10 flex flex-wrap justify-center gap-2 sm:gap-3 fade-section">
+                <button class="filter-btn active px-5 py-2 rounded-full border border-gray-300 text-sm font-medium transition hover:border-sage" data-filter="all">All Products</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-gray-300 text-sm font-medium transition hover:border-sage" data-filter="skincare">Skincare</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-gray-300 text-sm font-medium transition hover:border-sage" data-filter="oils">Herbal Oils</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-gray-300 text-sm font-medium transition hover:border-sage" data-filter="soaps">Natural Soaps</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-gray-300 text-sm font-medium transition hover:border-sage" data-filter="foods">Organic Foods</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-gray-300 text-sm font-medium transition hover:border-sage" data-filter="teas">Herbal Teas</button>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="productGrid" class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <!-- Products will be rendered by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== BEST SELLERS ========== -->
+    <section class="py-20 bg-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center fade-section">
+                <h2 class="font-playfair text-3xl md:text-4xl font-bold text-gray-800">Best Sellers</h2>
+                <p class="mt-2 text-gray-500 max-w-2xl mx-auto">Customer favorites that define the Pure Nature experience.</p>
+            </div>
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Best Seller 1: Rose Face Cream -->
+                <div class="product-card bg-white rounded-2xl overflow-hidden shadow-lg border border-sage/5 fade-section relative">
+                    <div class="absolute top-4 left-4 bg-gold text-white text-xs font-bold px-3 py-1 rounded-full">Best Seller</div>
+                    <img src="Rose Face Cream best seller.jpg" alt="Rose Face Cream" class="w-full h-56 object-cover product-img" onerror="this.style.display='none';this.parentElement.style.background='#f0ede8';this.parentElement.style.height='224px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-lg>Rose Face Cream</span>'" />
+                    <div class="p-5">
+                        <div class="flex items-center gap-1 text-gold text-sm">
+                            <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i>
+                            <span class="text-gray-400 text-xs ml-1">(24)</span>
+                        </div>
+                        <h3 class="font-playfair font-bold text-lg text-gray-800 mt-2">Rose Face Cream</h3>
+                        <p class="text-gray-500 text-sm mt-1">Deep hydration with organic rose extract.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span class="font-bold text-gray-800">PKR 2,500</span>
+                            <button class="bg-gold text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#c49a3a] transition" onclick="openProductDetail('Rose Face Cream')">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Best Seller 2: Raw Honey -->
+                <div class="product-card bg-white rounded-2xl overflow-hidden shadow-lg border border-sage/5 fade-section relative">
+                    <div class="absolute top-4 left-4 bg-gold text-white text-xs font-bold px-3 py-1 rounded-full">Best Seller</div>
+                    <img src="Raw Honey best seller.jpg" alt="Raw Honey" class="w-full h-56 object-cover product-img" onerror="this.style.display='none';this.parentElement.style.background='#f0ede8';this.parentElement.style.height='224px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-lg>Raw Honey</span>'" />
+                    <div class="p-5">
+                        <div class="flex items-center gap-1 text-gold text-sm">
+                            <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i>
+                            <span class="text-gray-400 text-xs ml-1">(45)</span>
+                        </div>
+                        <h3 class="font-playfair font-bold text-lg text-gray-800 mt-2">Raw Honey</h3>
+                        <p class="text-gray-500 text-sm mt-1">Unfiltered, unheated, pure forest honey.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span class="font-bold text-gray-800">PKR 1,800</span>
+                            <button class="bg-gold text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#c49a3a] transition" onclick="openProductDetail('Raw Honey')">View Details</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Best Seller 3: Lavender Oil -->
+                <div class="product-card bg-white rounded-2xl overflow-hidden shadow-lg border border-sage/5 fade-section relative">
+                    <div class="absolute top-4 left-4 bg-gold text-white text-xs font-bold px-3 py-1 rounded-full">Best Seller</div>
+                    <img src="Lavender Oil Best seller.jpg" alt="Lavender Oil" class="w-full h-56 object-cover product-img" onerror="this.style.display='none';this.parentElement.style.background='#f0ede8';this.parentElement.style.height='224px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-lg>Lavender Oil</span>'" />
+                    <div class="p-5">
+                        <div class="flex items-center gap-1 text-gold text-sm">
+                            <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i>
+                            <span class="text-gray-400 text-xs ml-1">(35)</span>
+                        </div>
+                        <h3 class="font-playfair font-bold text-lg text-gray-800 mt-2">Lavender Oil</h3>
+                        <p class="text-gray-500 text-sm mt-1">Calming, aromatic, steam-distilled.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span class="font-bold text-gray-800">PKR 2,800</span>
+                            <button class="bg-gold text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#c49a3a] transition" onclick="openProductDetail('Lavender Oil')">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== OUR PROMISE ========== -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Left: text with icons -->
+                <div class="fade-section">
+                    <h2 class="font-playfair text-3xl md:text-4xl font-bold text-gray-800">Our Promise to You</h2>
+                    <p class="mt-4 text-gray-600 leading-relaxed">Every product we make carries a promise of purity, transparency, and respect for both people and planet. We don't just sell — we care.</p>
+                    <div class="mt-8 space-y-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-sage/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="ri-shield-check-line text-2xl text-sage"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-playfair font-semibold text-gray-800">Pure &amp; Safe</h4>
+                                <p class="text-gray-500 text-sm">No synthetic fillers, no hidden additives — just nature's best.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-sage/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="ri-heart-fill text-2xl text-sage"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-playfair font-semibold text-gray-800">Ethical &amp; Sustainable</h4>
+                                <p class="text-gray-500 text-sm">Fair trade, eco-friendly packaging, and a carbon-conscious heart.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Right: image -->
+                <div class="fade-section relative overflow-hidden rounded-2xl shadow-xl">
+                    <img src="Our Promise to You.jpg" alt="Our Promise to You" class="w-full h-auto object-cover transition transform hover:scale-105 duration-700 rounded-2xl" onerror="this.style.display='none';this.parentElement.style.background='#e8e4dc';this.parentElement.style.height='400px';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-2xl>Our Promise</span>'" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer id="contact" class="bg-sage text-cream py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Brand -->
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-2">
+                        <img src="logo.png" alt="Pure Nature" class="h-10 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+                        <span class="font-pacifico text-2xl text-cream hidden" style="display:none;">Pure Nature</span>
+                    </div>
+                    <p class="mt-3 text-sm text-cream/80 leading-relaxed">Rooted in nature, crafted with care. Pure Nature brings you the finest organic products for a healthier, more conscious life.</p>
+                    <a href="https://wa.me/923001234567" target="_blank" class="inline-flex items-center gap-2 mt-4 bg-cream/20 text-cream px-4 py-2 rounded-full text-sm font-medium hover:bg-cream/30 transition">
+                        <i class="ri-whatsapp-fill"></i> WhatsApp Us
+                    </a>
+                </div>
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-playfair text-lg font-semibold">Quick Links</h4>
+                    <ul class="mt-3 space-y-2 text-sm text-cream/80">
+                        <li><a href="#home" class="hover:text-white transition">Home</a></li>
+                        <li><a href="#about" class="hover:text-white transition">About</a></li>
+                        <li><a href="#products" class="hover:text-white transition">Products</a></li>
+                        <li><a href="#contact" class="hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+                <!-- Categories -->
+                <div>
+                    <h4 class="font-playfair text-lg font-semibold">Categories</h4>
+                    <ul class="mt-3 space-y-2 text-sm text-cream/80">
+                        <li><a href="#products" onclick="filterByCategory('skincare')" class="hover:text-white transition">Skincare</a></li>
+                        <li><a href="#products" onclick="filterByCategory('oils')" class="hover:text-white transition">Herbal Oils</a></li>
+                        <li><a href="#products" onclick="filterByCategory('soaps')" class="hover:text-white transition">Natural Soaps</a></li>
+                        <li><a href="#products" onclick="filterByCategory('foods')" class="hover:text-white transition">Organic Foods</a></li>
+                        <li><a href="#products" onclick="filterByCategory('teas')" class="hover:text-white transition">Herbal Teas</a></li>
+                    </ul>
+                </div>
+                <!-- Social -->
+                <div>
+                    <h4 class="font-playfair text-lg font-semibold">Connect With Us</h4>
+                    <div class="mt-3 flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-cream/20 flex items-center justify-center hover:bg-cream/30 transition"><i class="ri-facebook-fill text-lg"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-cream/20 flex items-center justify-center hover:bg-cream/30 transition"><i class="ri-instagram-line text-lg"></i></a>
+                        <a href="https://wa.me/923001234567" target="_blank" class="w-10 h-10 rounded-full bg-cream/20 flex items-center justify-center hover:bg-cream/30 transition"><i class="ri-whatsapp-fill text-lg"></i></a>
+                    </div>
+                    <p class="mt-4 text-sm text-cream/60">&copy; 2026 Pure Nature. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== PRODUCT DETAIL MODAL ========== -->
+    <div id="productDetailModal" class="fixed inset-0 z-[100] flex items-center justify-center px-4 hidden">
+        <div class="absolute inset-0 modal-overlay" onclick="closeProductDetail()"></div>
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto relative z-10 shadow-2xl p-6 sm:p-8 transform transition scale-95 modal-content">
+            <!-- Close -->
+            <button onclick="closeProductDetail()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl"><i class="ri-close-line"></i></button>
+
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Image -->
+                <div class="md:w-1/2 flex-shrink-0">
+                    <img id="detailImage" src="" alt="Product" class="w-full aspect-square object-cover rounded-xl bg-gray-100" />
+                </div>
+                <!-- Details -->
+                <div class="md:w-1/2 flex flex-col">
+                    <h3 id="detailName" class="font-playfair text-2xl font-bold text-gray-800"></h3>
+                    <div id="detailRating" class="flex items-center gap-1 text-gold text-sm mt-1"></div>
+                    <p id="detailDescription" class="mt-3 text-gray-600 text-sm leading-relaxed"></p>
+                    <div class="mt-3">
+                        <span class="text-xs font-semibold text-gray-500">Key Ingredients:</span>
+                        <p id="detailIngredients" class="text-sm text-gray-600 mt-1"></p>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-2xl font-bold text-sage" id="detailPrice"></span>
+                    </div>
+                    <!-- Quantity -->
+                    <div class="mt-4 flex items-center gap-4">
+                        <span class="text-sm font-medium text-gray-700">Quantity:</span>
+                        <div class="flex items-center gap-2">
+                            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                            <span id="detailQty" class="w-8 text-center font-medium">1</span>
+                            <button class="qty-btn" onclick="changeQty(1)">+</button>
+                        </div>
+                    </div>
+                    <!-- Proceed -->
+                    <button onclick="proceedToCheckout()" class="mt-6 w-full bg-gold text-white font-semibold py-3 rounded-full hover:bg-[#c49a3a] transition transform hover:scale-[1.02]">
+                        Proceed to Checkout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== CHECKOUT MODAL ========== -->
+    <div id="checkoutModal" class="fixed inset-0 z-[200] flex items-center justify-center px-4 hidden">
+        <div class="absolute inset-0 modal-overlay" onclick="closeCheckout()"></div>
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto relative z-10 shadow-2xl p-6 sm:p-8 transform transition scale-95 modal-content">
+            <!-- Close -->
+            <button onclick="closeCheckout()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl"><i class="ri-close-line"></i></button>
+
+            <h3 class="font-playfair text-2xl font-bold text-gray-800">Checkout</h3>
+            <div id="checkoutSummary" class="mt-4 bg-cream rounded-xl p-4 text-sm text-gray-700">
+                <!-- Dynamic summary -->
+            </div>
+            <form id="checkoutForm" class="mt-5 space-y-4" onsubmit="sendWhatsAppOrder(event)">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Full Name *</label>
+                    <input type="text" id="custName" required class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-sage outline-none transition" placeholder="e.g. Ahmad Khan" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Phone Number *</label>
+                    <input type="tel" id="custPhone" required class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-sage outline-none transition" placeholder="e.g. 0300-1234567" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Delivery Address *</label>
+                    <textarea id="custAddress" required rows="2" class="w-full mt-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-sage focus:border-sage outline-none transition" placeholder="House #, Street, City"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-sage text-white font-semibold py-3 rounded-full hover:bg-[#5a6a4c] transition transform hover:scale-[1.02]">
+                    Send Order via WhatsApp
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        // ===== PRODUCT DATA =====
+        const products = [{
+            id: 1,
+            name: 'Rose Face Cream',
+            price: 2500,
+            rating: 5,
+            reviews: 24,
+            category: 'skincare',
+            image: 'Rose Face Cream.jpg',
+            description: 'A luxurious, deep-hydrating face cream enriched with organic rose extract and shea butter. Restores radiance and soothes sensitive skin.',
+            ingredients: 'Rose extract, Shea butter, Almond oil, Vitamin E'
+        }, {
+            id: 2,
+            name: 'Aloe Vera Gel',
+            price: 1800,
+            rating: 4,
+            reviews: 18,
+            category: 'skincare',
+            image: 'Aloe Vera Gel.jpg',
+            description: 'Pure, cold-pressed aloe vera gel that calms sunburns, hydrates deeply, and promotes skin repair. Perfect for daily use.',
+            ingredients: 'Aloe vera juice, Tea tree oil, Vitamin C, Glycerin'
+        }, {
+            id: 3,
+            name: 'Neem Toner',
+            price: 1500,
+            rating: 4,
+            reviews: 22,
+            category: 'skincare',
+            image: 'Neem Toner.jpg',
+            description: 'A clarifying toner formulated with organic neem and witch hazel. Controls oil, reduces blemishes, and refreshes the skin.',
+            ingredients: 'Neem extract, Witch hazel, Rose water, Salicylic acid'
+        }, {
+            id: 4,
+            name: 'Coconut Moisturizer',
+            price: 2200,
+            rating: 5,
+            reviews: 27,
+            category: 'skincare',
+            image: 'Coconut Moisturizer.jpg',
+            description: 'Rich, creamy moisturizer with virgin coconut oil and cocoa butter. Locks in moisture and leaves skin soft and glowing.',
+            ingredients: 'Coconut oil, Cocoa butter, Jojoba oil, Vitamin B5'
+        }, {
+            id: 5,
+            name: 'Lavender Oil',
+            price: 2800,
+            rating: 5,
+            reviews: 35,
+            category: 'oils',
+            image: 'Lavender Oil Best seller.jpg',
+            description: 'Steam-distilled lavender essential oil with a calming, floral aroma. Ideal for aromatherapy, massage, and relaxation.',
+            ingredients: 'Lavandula angustifolia oil, 100% pure'
+        }, {
+            id: 6,
+            name: 'Tea Tree Oil',
+            price: 3500,
+            rating: 4,
+            reviews: 19,
+            category: 'oils',
+            image: 'Eucalyptus Oil.jpg',
+            description: 'Potent tea tree oil with natural antibacterial and antifungal properties. A must-have for blemish-prone skin and scalp care.',
+            ingredients: 'Melaleuca alternifolia oil, 100% pure'
+        }, {
+            id: 7,
+            name: 'Eucalyptus Oil',
+            price: 2600,
+            rating: 5,
+            reviews: 28,
+            category: 'oils',
+            image: 'Eucalyptus Oil.jpg',
+            description: 'Invigorating eucalyptus essential oil that clears the respiratory tract and soothes muscle aches. Steam-distilled for purity.',
+            ingredients: 'Eucalyptus globulus oil, 100% pure'
+        }, {
+            id: 8,
+            name: 'Rosemary Oil',
+            price: 3000,
+            rating: 4,
+            reviews: 23,
+            category: 'oils',
+            image: 'Rosemary Oil.jpg',
+            description: 'Stimulating rosemary oil that promotes hair growth, improves memory focus, and adds a herbal freshness to any blend.',
+            ingredients: 'Rosmarinus officinalis oil, 100% pure'
+        }, {
+            id: 9,
+            name: 'Jojoba Oil',
+            price: 4200,
+            rating: 5,
+            reviews: 41,
+            category: 'oils',
+            image: 'Jojoba Oil.jpg',
+            description: 'Cold-pressed jojoba oil that mimics the skin\'s natural sebum. Perfect for moisturizing, makeup removal, and hair care.',
+            ingredients: 'Simmondsia chinensis oil, 100% pure'
+        }, {
+            id: 10,
+            name: 'Oatmeal Soap',
+            price: 800,
+            rating: 5,
+            reviews: 33,
+            category: 'soaps',
+            image: 'Oatmeal Soap.jpg',
+            description: 'Gentle exfoliating soap made with colloidal oats and honey. Soothes dry, itchy skin and leaves it silky smooth.',
+            ingredients: 'Colloidal oats, Raw honey, Shea butter, Coconut oil'
+        }, {
+            id: 11,
+            name: 'Charcoal Soap',
+            price: 950,
+            rating: 4,
+            reviews: 26,
+            category: 'soaps',
+            image: 'Charcoal Soap.jpg',
+            description: 'Deep-cleansing activated charcoal soap that draws out impurities and detoxifies pores. Great for oily and acne-prone skin.',
+            ingredients: 'Activated charcoal, Tea tree oil, Coconut oil, Olive oil'
+        }, {
+            id: 12,
+            name: 'Honey Soap',
+            price: 1100,
+            rating: 5,
+            reviews: 38,
+            category: 'soaps',
+            image: 'Honey Soap.jpg',
+            description: 'Luxurious honey soap with raw honey and propolis. Moisturizes, antibacterial, and leaves skin with a warm, sweet scent.',
+            ingredients: 'Raw honey, Propolis, Shea butter, Almond oil'
+        }, {
+            id: 13,
+            name: 'Raw Honey',
+            price: 1800,
+            rating: 5,
+            reviews: 45,
+            category: 'foods',
+            image: 'Raw Honey.jpg',
+            description: 'Unfiltered, unheated raw honey from wild forest apiaries. Rich in enzymes, antioxidants, and natural goodness.',
+            ingredients: '100% raw wild honey'
+        }, {
+            id: 14,
+            name: 'Chia Seeds',
+            price: 2200,
+            rating: 4,
+            reviews: 32,
+            category: 'foods',
+            image: 'Chia Seeds.jpg',
+            description: 'Organic chia seeds packed with omega-3s, fiber, and protein. Perfect for smoothies, puddings, and baking.',
+            ingredients: '100% organic chia seeds'
+        }, {
+            id: 15,
+            name: 'Chamomile Tea',
+            price: 1500,
+            rating: 5,
+            reviews: 39,
+            category: 'teas',
+            image: 'Chamomile Tea.jpg',
+            description: 'Calming chamomile tea made from handpicked flowers. Naturally caffeine-free, perfect for relaxation and sleep.',
+            ingredients: 'Dried chamomile flowers, 100% organic'
+        }];
+
+        // ===== STATE =====
+        let currentProduct = null;
+        let currentQty = 1;
+        let currentFilter = 'all';
+
+        // ===== RENDER PRODUCTS =====
+        function renderProducts(filter = 'all') {
+            const grid = document.getElementById('productGrid');
+            const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+            grid.innerHTML = '';
+            filtered.forEach(p => {
+                const stars = renderStars(p.rating);
+                const card = document.createElement('div');
+                card.className =
+                    'product-card bg-white rounded-2xl overflow-hidden shadow-md border border-sage/5 fade-section cursor-pointer flex flex-col';
+                card.setAttribute('data-category', p.category);
+                card.onclick = () => openProductDetail(p.name);
+                card.innerHTML = `
+                    <div class="relative overflow-hidden">
+                        <img src="${p.image}" alt="${p.name}" class="w-full aspect-square object-cover product-img" onerror="this.style.display='none';this.parentElement.style.background='#f0ede8';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';this.parentElement.innerHTML='<span class=text-sage font-playfair text-lg>${p.name}</span>'" />
+                    </div>
+                    <div class="p-4 flex flex-col flex-1">
+                        <div class="flex items-center gap-1 text-gold text-sm">
+                            ${stars}
+                            <span class="text-gray-400 text-xs ml-1">(${p.reviews})</span>
+                        </div>
+                        <h3 class="font-playfair font-bold text-lg text-gray-800 mt-1">${p.name}</h3>
+                        <p class="text-gray-500 text-sm mt-1 flex-1 line-clamp-2">${p.description}</p>
+                        <div class="mt-3 flex items-center justify-between">
+                            <span class="font-bold text-gray-800">PKR ${p.price.toLocaleString()}</span>
+                            <button class="bg-gold text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#c49a3a] transition" onclick="event.stopPropagation(); openProductDetail('${p.name}')">Buy Now</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderStars(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                html += i <= rating ? '<i class="ri-star-fill"></i>' : '<i class="ri-star-line text-gray-300"></i>';
+            }
+            return html;
+        }
+
+        // ===== FILTER =====
+        function filterByCategory(category) {
+            currentFilter = category;
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === category);
+            });
+            renderProducts(category);
+            // Scroll to products
+            document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ===== OPEN PRODUCT DETAIL =====
+        function openProductDetail(productName) {
+            const p = products.find(pr => pr.name === productName);
+            if (!p) return;
+            currentProduct = p;
+            currentQty = 1;
+
+            document.getElementById('detailImage').src = p.image;
+            document.getElementById('detailImage').onerror = function() {
+                this.style.display = 'none';
+                this.parentElement.style.background = '#f0ede8';
+                this.parentElement.style.display = 'flex';
+                this.parentElement.style.alignItems = 'center';
+                this.parentElement.style.justifyContent = 'center';
+                this.parentElement.innerHTML = `<span class="text-sage font-playfair text-lg">${p.name}</span>`;
+            };
+            document.getElementById('detailName').textContent = p.name;
+            document.getElementById('detailRating').innerHTML = renderStars(p.rating) +
+                ` <span class="text-gray-400 text-xs ml-1">(${p.reviews} reviews)</span>`;
+            document.getElementById('detailDescription').textContent = p.description;
+            document.getElementById('detailIngredients').textContent = p.ingredients;
+            document.getElementById('detailPrice').textContent = `PKR ${p.price.toLocaleString()}`;
+            document.getElementById('detailQty').textContent = currentQty;
+
+            document.getElementById('productDetailModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProductDetail() {
+            document.getElementById('productDetailModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function changeQty(delta) {
+            const newQty = currentQty + delta;
+            if (newQty >= 1 && newQty <= 20) {
+                currentQty = newQty;
+                document.getElementById('detailQty').textContent = currentQty;
+            }
+        }
+
+        // ===== PROCEED TO CHECKOUT =====
+        function proceedToCheckout() {
+            if (!currentProduct) return;
+            closeProductDetail();
+
+            const total = currentProduct.price * currentQty;
+            document.getElementById('checkoutSummary').innerHTML = `
+                <div class="flex justify-between"><span>Product:</span><span class="font-medium">${currentProduct.name}</span></div>
+                <div class="flex justify-between mt-1"><span>Price:</span><span>PKR ${currentProduct.price.toLocaleString()}</span></div>
+                <div class="flex justify-between mt-1"><span>Quantity:</span><span>${currentQty}</span></div>
+                <div class="flex justify-between mt-2 border-t pt-2 font-bold text-sage"><span>Total:</span><span>PKR ${total.toLocaleString()}</span></div>
+            `;
+            document.getElementById('checkoutModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // ===== SEND WHATSAPP ORDER =====
+        function sendWhatsAppOrder(e) {
+            e.preventDefault();
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+
+            if (!name || !phone || !address) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            const total = currentProduct.price * currentQty;
+            const msg = `🛒 *New Order from Pure Nature*%0A%0A` +
+                `👤 *Name:* ${name}%0A` +
+                `📞 *Phone:* ${phone}%0A` +
+                `📍 *Address:* ${address}%0A%0A` +
+                `📦 *Product:* ${currentProduct.name}%0A` +
+                `💰 *Price:* PKR ${currentProduct.price.toLocaleString()}%0A` +
+                `🔢 *Quantity:* ${currentQty}%0A` +
+                `🧾 *Total:* PKR ${total.toLocaleString()}%0A%0A` +
+                `✅ Please confirm my order. Thank you!`;
+
+            const url = `https://wa.me/923001234567?text=${msg}`;
+            window.open(url, '_blank');
+
+            closeCheckout();
+            // Reset form
+            document.getElementById('checkoutForm').reset();
+        }
+
+        // ===== SCROLL ANIMATIONS =====
+        function observeFadeSections() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+            document.querySelectorAll('.fade-section').forEach(el => observer.observe(el));
+        }
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobileMenuBtn')?.addEventListener('click', function() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        });
+
+        // ===== FILTER BUTTON EVENTS =====
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const filter = this.dataset.filter;
+                filterByCategory(filter);
+            });
+        });
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProducts('all');
+            observeFadeSections();
+
+            // Close modals on Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeProductDetail();
+                    closeCheckout();
+                }
+            });
+        });
+
+        // Close modals when clicking overlay (already handled by onclick on overlay divs)
+    </script>
+
+</body>
+</html>
